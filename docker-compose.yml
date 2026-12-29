@@ -1,0 +1,22 @@
+
+name: ai-business-operations-demo
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.7.6
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5679:5678"
+
+    environment:
+      DB_TYPE: sqlite
+      GENERIC_TIMEZONE: Asia/Bishkek
+      TZ: Asia/Bishkek
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+
+    volumes:
+      - n8n_demo_data:/home/node/.n8n
+
+volumes:
+  n8n_demo_data:

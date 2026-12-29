@@ -1,0 +1,36 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Credentials and secrets
+credentials/
+secrets/
+*.pem
+*.key
+
+# Private backups and databases
+private-backup/
+backups/
+*.sqlite
+*.sqlite-*
+*.db
+*.csv
+.n8n/
+n8n_data/
+
+# Logs
+*.log
+logs/
+
+# Dependencies
+node_modules/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
