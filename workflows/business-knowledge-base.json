@@ -1,0 +1,95 @@
+{
+  "name": "Business Knowledge Base",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2df3e099-1914-4aab-8dbb-ab37dfa260a9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst documents = [\n  {\n    document_id: \"KB-001\",\n    title: \"IT Support Policy\",\n    department: \"it\",\n    content: \"Employees experiencing CRM access issues must contact IT support. IT support must investigate system availability, authentication and access permissions. Unresolved system access incidents must retain their existing priority until reassessed by an authorized specialist. High and critical incidents require manual review.\"\n  },\n  {\n    document_id: \"KB-002\",\n    title: \"HR Policy\",\n    department: \"hr\",\n    content: \"Employees requesting annual leave must submit their request at least 14 days in advance. Leave requests require manager approval. Confidential employee information must only be handled by authorized HR personnel.\"\n  },\n  {\n    document_id: \"KB-003\",\n    title: \"Finance Policy\",\n    department: \"finance\",\n    content: \"Routine monthly financial reports have medium priority. Expense reimbursement requests must include supporting receipts. Payments exceeding 1000 USD require manual approval from the Finance manager.\"\n  },\n  {\n    document_id: \"KB-004\",\n    title: \"Operations Policy\",\n    department: \"operations\",\n    content: \"Operational disruptions must be documented and assigned to the Operations team. Critical disruptions require immediate escalation. Business process changes must be approved by the responsible manager before implementation.\"\n  }\n];\n\nreturn documents.map(document => ({\n  json: document\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5a64c031-cc23-41e4-8074-362b9182330a",
+      "name": "Prepare Knowledge Documents"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://your-index-host.invalid/namespaces/business-policies/documents/upsert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pinecone-Api-Version",
+              "value": "2026-10"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify({\n  documents: [\n    {\n      _id: $json.document_id,\n      title: $json.title,\n      chunk_text: $json.content,\n      department: $json.department\n    }\n  ]\n}) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7e19a1de-f8ba-4599-8a7d-743ebfc741db",
+      "name": "Upload Knowledge Documents",
+      "notes": "Setup required: replace your-index-host.invalid with your own Pinecone index host and select your Pinecone Header Auth credential."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Prepare Knowledge Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Knowledge Documents": {
+      "main": [
+        [
+          {
+            "node": "Upload Knowledge Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
